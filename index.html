@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgVision — Detección de Anomalías en Cultivos</title>
+  <meta name="description" content="Plataforma de visión artificial para detectar anomalías en cultivos a partir de imágenes de dron. Análisis automatizado con IA." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green-900: #14401a;
+      --green-800: #1a5c23;
+      --green-600: #2d8a3e;
+      --green-500: #3aad52;
+      --green-400: #4ecb6a;
+      --green-100: #d4f5db;
+      --amber:     #f59e0b;
+      --white:     #ffffff;
+      --gray-50:   #f8fafc;
+      --gray-100:  #f1f5f9;
+      --gray-200:  #e2e8f0;
+      --gray-500:  #64748b;
+      --gray-700:  #334155;
+      --gray-900:  #0f172a;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--gray-900);
+      background: var(--white);
+      line-height: 1.6;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* ── NAV ─────────────────────────────────── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(20, 64, 26, 0.92);
+      backdrop-filter: blur(12px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 6%; height: 64px;
+    }
+    .nav-logo {
+      font-size: 1.25rem; font-weight: 800; color: var(--white);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .nav-logo span { color: var(--green-400); }
+    .nav-cta {
+      background: var(--green-500); color: var(--white);
+      padding: 8px 20px; border-radius: 8px; font-weight: 600;
+      font-size: 0.9rem; transition: background 0.2s;
+    }
+    .nav-cta:hover { background: var(--green-400); }
+
+    /* ── HERO ────────────────────────────────── */
+    .hero {
+      min-height: 100vh;
+      background:
+        linear-gradient(160deg, rgba(14,40,18,0.92) 0%, rgba(26,92,35,0.80) 60%, rgba(20,64,26,0.70) 100%),
+        url('hero-bg.jpg') center/cover no-repeat;
+      background-color: var(--green-900);
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 80px 6% 60px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(78,203,106,0.15); border: 1px solid rgba(78,203,106,0.35);
+      color: var(--green-400); padding: 6px 14px; border-radius: 100px;
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.05em;
+      text-transform: uppercase; margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 800; color: var(--white); line-height: 1.15;
+      max-width: 800px; margin: 0 auto 20px;
+    }
+    .hero h1 em { color: var(--green-400); font-style: normal; }
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.2rem); color: rgba(255,255,255,0.75);
+      max-width: 560px; margin: 0 auto 40px;
+    }
+    .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--green-500); color: var(--white);
+      padding: 14px 32px; border-radius: 10px; font-weight: 700; font-size: 1rem;
+      transition: background 0.2s, transform 0.1s; display: inline-block;
+    }
+    .btn-primary:hover { background: var(--green-400); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent; color: var(--white);
+      border: 2px solid rgba(255,255,255,0.35);
+      padding: 14px 32px; border-radius: 10px; font-weight: 600; font-size: 1rem;
+      transition: border-color 0.2s; display: inline-block;
+    }
+    .btn-outline:hover { border-color: rgba(255,255,255,0.7); }
+
+    .hero-stats {
+      margin-top: 64px; display: flex; gap: 48px; justify-content: center; flex-wrap: wrap;
+    }
+    .stat { text-align: center; }
+    .stat-value { font-size: 2rem; font-weight: 800; color: var(--green-400); }
+    .stat-label { font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-top: 2px; }
+
+    /* ── SECTION BASE ─────────────────────────── */
+    section { padding: 80px 6%; }
+    .section-tag {
+      font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--green-600); margin-bottom: 12px;
+    }
+    .section-title {
+      font-size: clamp(1.6rem, 3vw, 2.4rem); font-weight: 800;
+      color: var(--gray-900); line-height: 1.2; margin-bottom: 16px;
+    }
+    .section-sub {
+      font-size: 1.05rem; color: var(--gray-500); max-width: 540px;
+    }
+    .text-center { text-align: center; }
+    .text-center .section-sub { margin: 0 auto; }
+
+    /* ── HOW IT WORKS ────────────────────────── */
+    .how { background: var(--gray-50); }
+    .steps {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 32px; margin-top: 56px;
+    }
+    .step {
+      background: var(--white); border-radius: 16px; padding: 32px 28px;
+      border: 1px solid var(--gray-200); position: relative; overflow: hidden;
+    }
+    .step::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, var(--green-600), var(--green-400));
+    }
+    .step-num {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--green-100); color: var(--green-800);
+      font-weight: 800; font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 20px;
+    }
+    .step h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 8px; }
+    .step p { font-size: 0.95rem; color: var(--gray-500); }
+    .step-icon { font-size: 2rem; margin-bottom: 16px; }
+
+    /* ── ANOMALIES ───────────────────────────── */
+    .anomalies { background: var(--white); }
+    .anomaly-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px; margin-top: 48px;
+    }
+    .anomaly-card {
+      border: 1px solid var(--gray-200); border-radius: 12px;
+      padding: 20px 16px; text-align: center; transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .anomaly-card:hover { box-shadow: 0 4px 24px rgba(0,0,0,0.08); border-color: var(--green-400); }
+    .anomaly-icon { font-size: 2rem; margin-bottom: 10px; }
+    .anomaly-name { font-weight: 700; font-size: 0.9rem; color: var(--gray-900); margin-bottom: 4px; }
+    .anomaly-desc { font-size: 0.8rem; color: var(--gray-500); }
+    .anomaly-badge {
+      display: inline-block; background: var(--green-100); color: var(--green-800);
+      font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 100px;
+      margin-top: 8px; text-transform: uppercase; letter-spacing: 0.05em;
+    }
+
+    /* ── TECH ────────────────────────────────── */
+    .tech { background: var(--gray-50); }
+    .tech-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 24px; margin-top: 48px;
+    }
+    .tech-card {
+      background: var(--white); border-radius: 14px; padding: 28px 24px;
+      border: 1px solid var(--gray-200); display: flex; flex-direction: column; gap: 12px;
+    }
+    .tech-label { font-size: 0.75rem; font-weight: 600; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.08em; }
+    .tech-value { font-size: 1rem; font-weight: 700; color: var(--gray-900); }
+    .tech-icon { font-size: 1.8rem; }
+
+    /* ── ARCHITECTURE ────────────────────────── */
+    .arch { background: var(--white); }
+    .arch-flow {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0; flex-wrap: wrap; margin-top: 48px;
+    }
+    .arch-node {
+      background: var(--gray-50); border: 1px solid var(--gray-200);
+      border-radius: 12px; padding: 20px 24px; text-align: center; min-width: 120px;
+    }
+    .arch-node .icon { font-size: 1.8rem; margin-bottom: 8px; }
+    .arch-node .label { font-size: 0.8rem; font-weight: 700; color: var(--gray-700); }
+    .arch-node .sub { font-size: 0.7rem; color: var(--gray-500); margin-top: 2px; }
+    .arch-arrow {
+      color: var(--green-500); font-size: 1.4rem; padding: 0 8px; font-weight: 700;
+    }
+
+    /* ── CTA ─────────────────────────────────── */
+    .cta-section {
+      background: linear-gradient(135deg, var(--green-900) 0%, var(--green-800) 100%);
+      text-align: center; padding: 80px 6%;
+    }
+    .cta-section h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.8rem); font-weight: 800;
+      color: var(--white); margin-bottom: 16px;
+    }
+    .cta-section p { color: rgba(255,255,255,0.7); font-size: 1.1rem; margin-bottom: 36px; }
+
+    /* ── FOOTER ──────────────────────────────── */
+    footer {
+      background: var(--gray-900); color: rgba(255,255,255,0.5);
+      text-align: center; padding: 32px 6%;
+      font-size: 0.85rem;
+    }
+    footer a { color: var(--green-400); }
+
+    /* ── RESPONSIVE ──────────────────────────── */
+    @media (max-width: 640px) {
+      .arch-flow { flex-direction: column; }
+      .arch-arrow { transform: rotate(90deg); }
+      .hero-stats { gap: 32px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">🌿 Ag<span>Vision</span></div>
+  <a href="https://d3nm8cfe0g97g3.cloudfront.net" class="nav-cta" target="_blank">Abrir app →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div>
+    <div class="hero-badge">🛰 Visión artificial para agricultura de precisión</div>
+    <h1>Detectá anomalías en tus<br/><em>cultivos con IA</em></h1>
+    <p>Subí una imagen de dron y obtené en segundos un mapa de segmentación semántica con las anomalías presentes en el campo.</p>
+    <div class="hero-actions">
+      <a href="https://d3nm8cfe0g97g3.cloudfront.net" class="btn-primary" target="_blank">Probar ahora — gratis</a>
+      <a href="#como-funciona" class="btn-outline">Ver cómo funciona</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-value">8</div>
+        <div class="stat-label">Tipos de anomalías</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">U-Net</div>
+        <div class="stat-label">Arquitectura ML</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">100%</div>
+        <div class="stat-label">Serverless en AWS</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">56k</div>
+        <div class="stat-label">Imágenes de entrenamiento</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how" id="como-funciona">
+  <div class="text-center">
+    <div class="section-tag">Proceso</div>
+    <h2 class="section-title">Tres pasos para el análisis</h2>
+    <p class="section-sub">Sin instalación, sin configuración. Resultados automáticos en segundos.</p>
+  </div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-icon">📤</div>
+      <div class="step-num">1</div>
+      <h3>Subí tu imagen</h3>
+      <p>Arrastrá o seleccioná una imagen RGB de dron en formato JPG o PNG. Hasta 100 MB.</p>
+    </div>
+    <div class="step">
+      <div class="step-icon">🧠</div>
+      <div class="step-num">2</div>
+      <h3>Inferencia automática</h3>
+      <p>El modelo U-Net analiza cada píxel de la imagen y detecta las 8 categorías de anomalías simultáneamente.</p>
+    </div>
+    <div class="step">
+      <div class="step-icon">🗺</div>
+      <div class="step-num">3</div>
+      <h3>Mapa de resultados</h3>
+      <p>Recibís un mapa de segmentación con overlay de colores y estadísticas del porcentaje de cada anomalía.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ANOMALIES -->
+<section class="anomalies" id="anomalias">
+  <div class="text-center">
+    <div class="section-tag">Categorías detectadas</div>
+    <h2 class="section-title">8 tipos de anomalías</h2>
+    <p class="section-sub">El modelo fue entrenado con el dataset Agriculture-Vision 2021 del CVPR Challenge.</p>
+  </div>
+  <div class="anomaly-grid">
+    <div class="anomaly-card">
+      <div class="anomaly-icon">🌵</div>
+      <div class="anomaly-name">Drydown</div>
+      <div class="anomaly-desc">Estrés hídrico y secado prematuro del cultivo</div>
+      <span class="anomaly-badge">Hídrico</span>
+    </div>
+    <div class="anomaly-card">
+      <div class="anomaly-icon">🌿</div>
+      <div class="anomaly-name">Weed Cluster</div>
+      <div class="anomaly-desc">Agrupaciones de malezas entre hileras</div>
+      <span class="anomaly-badge">Maleza</span>
+    </div>
+    <div class="anomaly-card">
+      <div class="anomaly-icon">🟡</div>
+      <div class="anomaly-name">Nutrient Deficiency</div>
+      <div class="anomaly-desc">Deficiencia de nutrientes visible en el follaje</div>
+      <span class="anomaly-badge">Nutrición</span>
+    </div>
+    <div class="anomaly-card">
+      <div class="anomaly-icon">🌊</div>
+      <div class="anomaly-name">Stand Water</div>
+      <div class="anomaly-desc">Acumulación de agua estancada en el lote</div>
+      <span class="anomaly-badge">Agua</span>
+    </div>
+    <div class="anomaly-card">
+      <div class="anomaly-icon">🔵</div>
+      <div class="anomaly-name">Waterway</div>
+      <div class="anomaly-desc">Cauces y vías de agua dentro del campo</div>
+      <span class="anomaly-badge">Drenaje</span>
+    </div>
+    <div class="anomaly-card">
+      <div class="anomaly-icon">⬛</div>
+      <div class="anomaly-name">Planter Skip</div>
+      <div class="anomaly-desc">Fallas de siembra — hileras sin plantas</div>
+      <span class="anomaly-badge">Siembra</span>
+    </div>
+    <div class="anomaly-card">
+      <div class="anomaly-icon">↩️</div>
+      <div class="anomaly-name">Endrow</div>
+      <div class="anomaly-desc">Compactación y daño en cabeceras del lote</div>
+      <span class="anomaly-badge">Mecánico</span>
+    </div>
+    <div class="anomaly-card">
+      <div class="anomaly-icon">🟩</div>
+      <div class="anomaly-name">Background</div>
+      <div class="anomaly-desc">Área sin anomalías — cultivo normal y sano</div>
+      <span class="anomaly-badge">Normal</span>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section class="tech" id="tecnologia">
+  <div class="text-center">
+    <div class="section-tag">Tecnología</div>
+    <h2 class="section-title">Stack de ML y nube</h2>
+    <p class="section-sub">Infraestructura 100% serverless en AWS con modelo de deep learning optimizado para CPU.</p>
+  </div>
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="tech-icon">🧠</div>
+      <div class="tech-label">Modelo</div>
+      <div class="tech-value">U-Net + ResNet34</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🔥</div>
+      <div class="tech-label">Framework</div>
+      <div class="tech-value">PyTorch 2.3 (CPU)</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">📦</div>
+      <div class="tech-label">Deploy modelo</div>
+      <div class="tech-value">TorchScript + Lambda Container</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">☁️</div>
+      <div class="tech-label">Infraestructura</div>
+      <div class="tech-value">AWS SAM — Serverless</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🗄</div>
+      <div class="tech-label">Base de datos</div>
+      <div class="tech-value">DynamoDB</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">📨</div>
+      <div class="tech-label">Cola de trabajos</div>
+      <div class="tech-value">Amazon SQS</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">🔐</div>
+      <div class="tech-label">Autenticación</div>
+      <div class="tech-value">Amazon Cognito + JWT</div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-icon">⚛️</div>
+      <div class="tech-label">Frontend</div>
+      <div class="tech-value">React + Vite + Tailwind</div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section class="arch" id="arquitectura">
+  <div class="text-center">
+    <div class="section-tag">Arquitectura</div>
+    <h2 class="section-title">Pipeline de procesamiento</h2>
+    <p class="section-sub">Upload directo a S3, procesamiento asincrónico via SQS, resultados persistidos en DynamoDB.</p>
+  </div>
+  <div class="arch-flow">
+    <div class="arch-node">
+      <div class="icon">🖥</div>
+      <div class="label">Frontend</div>
+      <div class="sub">React / CloudFront</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node">
+      <div class="icon">🔌</div>
+      <div class="label">API Gateway</div>
+      <div class="sub">HTTP API + Cognito</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node">
+      <div class="icon">🪣</div>
+      <div class="label">S3</div>
+      <div class="sub">Upload directo</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node">
+      <div class="icon">📨</div>
+      <div class="label">SQS</div>
+      <div class="sub">Cola asincrónica</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node">
+      <div class="icon">🧠</div>
+      <div class="label">Lambda Worker</div>
+      <div class="sub">U-Net inference</div>
+    </div>
+    <div class="arch-arrow">→</div>
+    <div class="arch-node">
+      <div class="icon">🗄</div>
+      <div class="label">DynamoDB</div>
+      <div class="sub">Resultados</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2>Analizá tu primer lote hoy</h2>
+  <p>Creá una cuenta gratuita y subí tu primera imagen de dron en menos de un minuto.</p>
+  <a href="https://d3nm8cfe0g97g3.cloudfront.net" class="btn-primary" target="_blank" style="font-size:1.1rem; padding: 16px 40px;">
+    Comenzar ahora →
+  </a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>AgVision — Proyecto de visión artificial para agricultura de precisión.</p>
+  <p style="margin-top:8px">
+    Entrenado con el dataset <a href="https://www.agriculture-vision.com/" target="_blank">Agriculture-Vision 2021</a> del CVPR Challenge.
+    Infraestructura en AWS (us-east-2).
+  </p>
+</footer>
+
+<script>
+  // Smooth scroll para los links internos
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
